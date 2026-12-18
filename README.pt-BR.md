@@ -2,7 +2,7 @@
 
 ![Release Sentinel](assets/banner.svg)
 
-[English](README.md) · **Português (Brasil)** · [Roadmap](docs/ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Esquema de evidência](docs/EVIDENCE_SCHEMA.md) · [Manifestos de checksum](docs/CHECKSUM_MANIFEST.md)
+[English](README.md) · **Português (Brasil)** · [Roadmap](docs/ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Esquema de evidência](docs/EVIDENCE_SCHEMA.md) · [Manifestos de checksum](docs/CHECKSUM_MANIFEST.md) · [Inventários SBOM](docs/SBOM_INVENTORY.md)
 
 **Estado: fundação experimental, pré-release.** Não constitui garantia de segurança para produção.
 
@@ -10,7 +10,7 @@ Ferramenta de integridade de releases e verificação da cadeia de suprimentos b
 
 ## Disponível nesta etapa
 
-Verificar SHA-256 de um artefato local informado explicitamente contra um digest confiável fornecido pelo usuário, ou conferir cada entrada de um subconjunto documentado de SHA256SUMS dentro de uma raiz de artefatos informada explicitamente. Leitura em fluxo, resultado pass/fail/unknown e código de saída não zero em falhas.
+Verificar SHA-256 de um artefato local informado explicitamente contra um digest confiável fornecido pelo usuário, conferir cada entrada de um subconjunto documentado de SHA256SUMS dentro de uma raiz informada explicitamente, ou comparar dois inventários SPDX/CycloneDX JSON documentados. Leitura em fluxo, resultado pass/fail/unknown e código de saída não zero em falhas.
 
 ## Executar
 
@@ -27,6 +27,12 @@ Para verificar um manifesto, informe explicitamente a raiz dos artefatos:
 
 ```sh
 python3 -m release_sentinel --manifest SHA256SUMS --root examples
+```
+
+Para comparar dois inventários SBOM:
+
+```sh
+python3 -m release_sentinel --sbom-before antigo.spdx.json --sbom-after novo.cyclonedx.json
 ```
 
 Comportamento esperado: JSON com `schema_version`, `status`, `expected_sha256` e `actual_sha256`; saída `0` em pass (`match`), `1` em fail (`mismatch`), `2` em unknown (evidência ausente ou inválida, ou erro da ferramenta). Consulte o [esquema de evidência](docs/EVIDENCE_SCHEMA.md) para o contrato fail-closed.

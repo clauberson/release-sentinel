@@ -1,0 +1,11 @@
+{
+  "added": [
+    {"id": "pkg:generic/gamma-lib", "version": "3.0.0"}
+  ],
+  "removed": [
+    {"id": "beta-lib", "version": "2.0.0"}
+  ],
+  "changed": [
+    {"id": "pkg:generic/alpha-lib", "before_version": "1.0.0", "after_version": "1.1.0"}
+  ]
+}

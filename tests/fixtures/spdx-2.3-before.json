@@ -1,0 +1,25 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "synthetic-before",
+  "packages": [
+    {
+      "name": "alpha-lib",
+      "SPDXID": "SPDXRef-Package-alpha",
+      "versionInfo": "1.0.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/alpha-lib@1.0.0"
+        }
+      ]
+    },
+    {
+      "name": "beta-lib",
+      "SPDXID": "SPDXRef-Package-beta",
+      "versionInfo": "2.0.0"
+    }
+  ]
+}
