@@ -1,0 +1,24 @@
+{
+  "policy_schema": 1,
+  "name": "synthetic-release-gate",
+  "required": [
+    {
+      "id": "checksum",
+      "kind": "sha256",
+      "artifact": "policy-artifact.txt",
+      "expected_sha256": "16a61584c1b323dd5fbfff614c2a12795a61e50820a49542ae0e0df8154c0c8b"
+    },
+    {
+      "id": "sbom",
+      "kind": "sbom",
+      "before": "spdx-2.3-before.json",
+      "after": "spdx-2.3-after.json"
+    },
+    {
+      "id": "signature",
+      "kind": "evidence",
+      "evidence": "evidence-valid.json",
+      "trust_root": "oidc:issuer=https://accounts.example.com;identity=release@example.com"
+    }
+  ]
+}

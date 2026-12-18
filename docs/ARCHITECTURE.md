@@ -2,7 +2,7 @@
 
 ## Current foundation
 
-Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, diff two documented SPDX/CycloneDX JSON inventories, or consume recorded signature/provenance evidence under an explicitly configured trust root. Stream files, report pass/fail/unknown, and exit nonzero on failure.
+Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, diff two documented SPDX/CycloneDX JSON inventories, or consume recorded signature/provenance evidence under an explicitly configured trust root. A policy mode evaluates required checks and prints a traceable JSON or Markdown report. Stream files, report pass/fail/unknown, and exit nonzero on failure.
 
 ```mermaid
 flowchart LR
@@ -34,6 +34,10 @@ The optional `--sbom-before`/`--sbom-after` mode normalizes supported SPDX and C
 ## Verification adapters
 
 The optional `--evidence`/`--trust-root` mode validates recorded verification evidence from established tools without running cryptography or collecting keys. Trust roots and tool versions are explicit; malformed evidence, mismatches and unsupported versions fail closed. See [ADR-002](ADR-002-verification-adapters.md) for the adapter boundary and non-goals.
+
+## Required evidence policy
+
+The optional `--policy` mode runs declared checksum, manifest, SBOM and evidence checks, records each decision with its evidence paths, and prints a deterministic JSON or Markdown report to stdout. Unknown or failed required checks block approval; the tool never writes files or mutates a release. See [evidence policy](EVIDENCE_POLICY.md).
 
 ## Known limitations
 
