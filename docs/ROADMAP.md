@@ -5,7 +5,7 @@ All items below are planned, not released. Milestones are scope-based, not dated
 ## 0.1.0 — Artifact integrity
 
 - [x] **Define evidence schema and fail-closed exit behavior** — Specify versioned check result with pass/fail/unknown, evidence reference and trust assumptions; distinguish tool errors from mismatches.
-- [ ] **Add safe checksum manifest support** — Parse a documented SHA256SUMS subset; constrain relative paths to an explicitly provided artifact root; reject traversal, duplicate paths and ambiguous entries.
+- [x] **Add safe checksum manifest support** — Parse a documented SHA256SUMS subset; constrain relative paths to an explicitly provided artifact root; reject traversal, duplicate paths and ambiguous entries.
 - [x] **Add CI-ready synthetic release fixtures** — Provide valid, modified and missing artifacts with independently specified expected digests.
 
 ## 0.2.0 — Supply-chain evidence

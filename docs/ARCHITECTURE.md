@@ -2,7 +2,7 @@
 
 ## Current foundation
 
-Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest. Stream the file, report match or mismatch, and exit nonzero on failure.
+Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, or check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root. Stream files, report pass/fail/unknown, and exit nonzero on failure.
 
 ```mermaid
 flowchart LR
@@ -22,6 +22,10 @@ flowchart LR
 ## Evidence status and exit contract
 
 Results are versioned (`schema_version: 1`). Checks report `pass`, `fail` or `unknown`; the CLI maps these to exit codes `0`, `1` and `2` respectively, with a fail-closed default for any unrecognized status. `unknown` means no conclusion was reached and can never be treated as a pass. See the [evidence schema](EVIDENCE_SCHEMA.md) for the field list, evidence references, trust assumptions, exit codes and failure paths.
+
+## Checksum manifests
+
+The optional `--manifest`/`--root` mode parses a strict SHA256SUMS subset and constrains every relative path to the supplied root. Malformed, duplicate, absolute, traversal and symlink paths are rejected before any check runs; see the [checksum manifest](CHECKSUM_MANIFEST.md) for the accepted syntax, result shape and limitations.
 
 ## Known limitations
 

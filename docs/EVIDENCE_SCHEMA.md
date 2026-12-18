@@ -56,6 +56,10 @@ Failure paths:
 
 Tool errors and mismatches are deliberately distinct: an error yields no result object and exit `2`; a mismatch yields a result object and exit `1`.
 
+## Schema version 2 (manifest results)
+
+Manifest runs emit `schema_version: 2` with an overall `pass`/`fail`/`unknown` status and a `checks` array that applies the same status model per entry. Exit codes and the fail-closed rule are unchanged. See the [checksum manifest](CHECKSUM_MANIFEST.md) for the accepted subset, validation rules and limitations.
+
 ## Compatibility and non-goals
 
 - Consumers must treat an unrecognized `schema_version` or `status` as `unknown` (blocking), never as a pass.
