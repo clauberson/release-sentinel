@@ -2,7 +2,7 @@
 
 ## Current foundation
 
-Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, or check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root. Stream files, report pass/fail/unknown, and exit nonzero on failure.
+Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, or diff two documented SPDX/CycloneDX JSON inventories. Stream files, report pass/fail/unknown, and exit nonzero on failure.
 
 ```mermaid
 flowchart LR
@@ -26,6 +26,10 @@ Results are versioned (`schema_version: 1`). Checks report `pass`, `fail` or `un
 ## Checksum manifests
 
 The optional `--manifest`/`--root` mode parses a strict SHA256SUMS subset and constrains every relative path to the supplied root. Malformed, duplicate, absolute, traversal and symlink paths are rejected before any check runs; see the [checksum manifest](CHECKSUM_MANIFEST.md) for the accepted syntax, result shape and limitations.
+
+## SBOM inventories
+
+The optional `--sbom-before`/`--sbom-after` mode normalizes supported SPDX and CycloneDX JSON versions to a common identity model and reports added, removed and changed components deterministically. Unsupported or ambiguous documents fail closed before any diff is emitted; see [SBOM inventory](SBOM_INVENTORY.md).
 
 ## Known limitations
 

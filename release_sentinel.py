@@ -6,8 +6,11 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+from sbom_inventory import UnsupportedSBOM, diff_inventories, parse_inventory
+
 SCHEMA_VERSION = 1
 MANIFEST_SCHEMA_VERSION = 2
+SBOM_SCHEMA_VERSION = 3
 # Only explicit, supported statuses may exit 0. A missing, malformed or
 # future result fails closed as "unknown" (exit 2) instead of passing.
 EXIT_CODES = {"match": 0, "mismatch": 1, "pass": 0, "fail": 1}
@@ -113,8 +116,30 @@ def main():
     parser.add_argument("--sha256")
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--root", type=Path)
+    parser.add_argument("--sbom-before", type=Path)
+    parser.add_argument("--sbom-after", type=Path)
     args = parser.parse_args()
-    if args.manifest is not None:
+    if args.sbom_before is not None or args.sbom_after is not None:
+        if args.sbom_before is None or args.sbom_after is None:
+            parser.error("--sbom-before and --sbom-after must be used together")
+        if (args.artifact is not None or args.sha256 is not None
+                or args.manifest is not None or args.root is not None):
+            parser.error("SBOM mode cannot be combined with other modes")
+        try:
+            before_format, before_schema, before = parse_inventory(args.sbom_before)
+            after_format, after_schema, after = parse_inventory(args.sbom_after)
+        except (UnsupportedSBOM, OSError, RuntimeError) as exc:
+            parser.exit(UNKNOWN_EXIT, f"error: {exc}\n")
+        result = {
+            "schema_version": SBOM_SCHEMA_VERSION,
+            "status": "pass",
+            "before": {"format": before_format, "schema": before_schema,
+                       "components": len(before)},
+            "after": {"format": after_format, "schema": after_schema,
+                      "components": len(after)},
+            "diff": diff_inventories(before, after),
+        }
+    elif args.manifest is not None:
         if args.artifact is not None or args.sha256 is not None:
             parser.error("--manifest cannot be combined with an artifact or --sha256")
         if args.root is None:

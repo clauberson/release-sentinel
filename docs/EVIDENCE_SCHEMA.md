@@ -60,6 +60,10 @@ Tool errors and mismatches are deliberately distinct: an error yields no result 
 
 Manifest runs emit `schema_version: 2` with an overall `pass`/`fail`/`unknown` status and a `checks` array that applies the same status model per entry. Exit codes and the fail-closed rule are unchanged. See the [checksum manifest](CHECKSUM_MANIFEST.md) for the accepted subset, validation rules and limitations.
 
+## Schema version 3 (SBOM inventory results)
+
+SBOM comparisons emit `schema_version: 3` with an overall status and `before`/`after`/`diff` fields. `pass` means both documents parsed and the diff was produced — not that changes are safe or that either SBOM is complete or trustworthy. Unsupported, malformed or ambiguous SBOMs fail closed with exit `2`. See [SBOM inventory](SBOM_INVENTORY.md) for supported schemas and normalization rules.
+
 ## Compatibility and non-goals
 
 - Consumers must treat an unrecognized `schema_version` or `status` as `unknown` (blocking), never as a pass.

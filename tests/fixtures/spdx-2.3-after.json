@@ -1,0 +1,32 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "synthetic-after",
+  "packages": [
+    {
+      "name": "alpha-lib",
+      "SPDXID": "SPDXRef-Package-alpha",
+      "versionInfo": "1.1.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/alpha-lib@1.1.0"
+        }
+      ]
+    },
+    {
+      "name": "gamma-lib",
+      "SPDXID": "SPDXRef-Package-gamma",
+      "versionInfo": "3.0.0",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:generic/gamma-lib@3.0.0"
+        }
+      ]
+    }
+  ]
+}
