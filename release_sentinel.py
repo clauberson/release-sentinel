@@ -1,16 +1,23 @@
-"""Verify a local artifact against an explicitly trusted SHA-256 digest."""
+"""Verify local artifacts against explicitly trusted SHA-256 digests."""
 import argparse
 import hashlib
 import hmac
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 SCHEMA_VERSION = 1
-# Only an explicit, supported status may exit 0. A missing, malformed or
+MANIFEST_SCHEMA_VERSION = 2
+# Only explicit, supported statuses may exit 0. A missing, malformed or
 # future result fails closed as "unknown" (exit 2) instead of passing.
-EXIT_CODES = {"match": 0, "mismatch": 1}
+EXIT_CODES = {"match": 0, "mismatch": 1, "pass": 0, "fail": 1}
 UNKNOWN_EXIT = 2
+MANIFEST_LINE = re.compile(r"^([0-9a-fA-F]{64})  ([^ ].*)$")
+UNSUPPORTED_PATH_CHARS = {"\x00", "\\"}
+
+
+class ManifestError(ValueError):
+    """The manifest cannot be parsed or validated safely."""
 
 
 def verify(path, expected):
@@ -30,17 +37,103 @@ def exit_code(result):
     return EXIT_CODES.get(result.get("status"), UNKNOWN_EXIT)
 
 
+def parse_manifest(text):
+    """Parse the documented SHA256SUMS subset into (digest, relative path) pairs."""
+    entries = []
+    seen = set()
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        match = MANIFEST_LINE.fullmatch(line)
+        if match is None:
+            raise ManifestError(f"line {number}: malformed entry")
+        digest, raw_path = match.groups()
+        if raw_path != raw_path.strip() or "//" in raw_path:
+            raise ManifestError(f"line {number}: unsupported path")
+        if any(char in UNSUPPORTED_PATH_CHARS for char in raw_path):
+            raise ManifestError(f"line {number}: unsupported path character")
+        path = PurePosixPath(raw_path)
+        if path.is_absolute() or not path.parts or any(part == ".." for part in path.parts):
+            raise ManifestError(f"line {number}: path must be a relative file path without '..'")
+        name = str(path)
+        if name in seen:
+            raise ManifestError(f"line {number}: duplicate path {name}")
+        seen.add(name)
+        entries.append((digest.lower(), path))
+    if not entries:
+        raise ManifestError("manifest contains no usable entries")
+    return entries
+
+
+def verify_manifest(manifest_path, root):
+    """Check every manifest entry beneath an explicitly provided artifact root."""
+    entries = parse_manifest(Path(manifest_path).read_text(encoding="utf-8"))
+    base = Path(root).resolve(strict=True)
+    if not base.is_dir():
+        raise ManifestError("artifact root is not a directory")
+    checks = []
+    for digest, relative in entries:
+        parts = relative.parts
+        if any(base.joinpath(*parts[:index + 1]).is_symlink()
+               for index in range(len(parts))):
+            raise ManifestError(f"symlink in artifact path: {relative}")
+        candidate = base.joinpath(*parts)
+        check = {"artifact": str(relative)}
+        try:
+            resolved = candidate.resolve(strict=True)
+        except OSError:
+            check.update(status="unknown", error="unreadable artifact")
+            checks.append(check)
+            continue
+        if not resolved.is_relative_to(base):
+            raise ManifestError(f"path escapes artifact root: {relative}")
+        try:
+            with candidate.open("rb") as stream:
+                actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        except OSError:
+            check.update(status="unknown", error="unreadable artifact")
+            checks.append(check)
+            continue
+        check.update(status="pass" if hmac.compare_digest(actual, digest) else "fail",
+                     expected_sha256=digest, actual_sha256=actual)
+        checks.append(check)
+    if any(check["status"] == "unknown" for check in checks):
+        status = "unknown"
+    elif any(check["status"] == "fail" for check in checks):
+        status = "fail"
+    else:
+        status = "pass"
+    return {"schema_version": MANIFEST_SCHEMA_VERSION, "status": status,
+            "checks": checks}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("artifact", type=Path)
-    parser.add_argument("--sha256", required=True)
+    parser.add_argument("artifact", type=Path, nargs="?")
+    parser.add_argument("--sha256")
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--root", type=Path)
     args = parser.parse_args()
-    try:
-        result = verify(args.artifact, args.sha256)
-    except OSError:
-        parser.exit(UNKNOWN_EXIT, "error: unreadable artifact\n")
-    except ValueError:
-        parser.exit(UNKNOWN_EXIT, "error: invalid digest\n")
+    if args.manifest is not None:
+        if args.artifact is not None or args.sha256 is not None:
+            parser.error("--manifest cannot be combined with an artifact or --sha256")
+        if args.root is None:
+            parser.error("--manifest requires --root")
+        try:
+            result = verify_manifest(args.manifest, args.root)
+        except (ManifestError, OSError, RuntimeError) as exc:
+            parser.exit(UNKNOWN_EXIT, f"error: {exc}\n")
+    else:
+        if args.artifact is None or args.sha256 is None:
+            parser.error("an artifact and --sha256 are required without --manifest")
+        if args.root is not None:
+            parser.error("--root requires --manifest")
+        try:
+            result = verify(args.artifact, args.sha256)
+        except OSError:
+            parser.exit(UNKNOWN_EXIT, "error: unreadable artifact\n")
+        except ValueError:
+            parser.exit(UNKNOWN_EXIT, "error: invalid digest\n")
     print(json.dumps(result, sort_keys=True))
     return exit_code(result)
 
