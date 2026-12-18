@@ -2,7 +2,7 @@
 
 ![Release Sentinel](assets/banner.svg)
 
-[English](README.md) · **Português (Brasil)** · [Roadmap](docs/ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md)
+[English](README.md) · **Português (Brasil)** · [Roadmap](docs/ROADMAP.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Esquema de evidência](docs/EVIDENCE_SCHEMA.md)
 
 **Estado: fundação experimental, pré-release.** Não constitui garantia de segurança para produção.
 
@@ -22,6 +22,8 @@ cd release-sentinel
 python3 -m release_sentinel examples/artifact.txt --sha256 $(sha256sum examples/artifact.txt | cut -d ' ' -f 1)
 python3 -m unittest discover -s tests -v
 ```
+
+Comportamento esperado: JSON com `schema_version`, `status`, `expected_sha256` e `actual_sha256`; saída `0` em pass (`match`), `1` em fail (`mismatch`), `2` em unknown (evidência ausente ou inválida, ou erro da ferramenta). Consulte o [esquema de evidência](docs/EVIDENCE_SCHEMA.md) para o contrato fail-closed.
 
 ## Limitações
 

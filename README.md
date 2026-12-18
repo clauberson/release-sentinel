@@ -2,7 +2,7 @@
 
 ![Release Sentinel](assets/banner.svg)
 
-[English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md)
+[English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Evidence schema](docs/EVIDENCE_SCHEMA.md)
 
 [![CI](https://github.com/clauberson/release-sentinel/actions/workflows/ci.yml/badge.svg)](https://github.com/clauberson/release-sentinel/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -26,7 +26,7 @@ python3 -m release_sentinel examples/artifact.txt --sha256 $(sha256sum examples/
 python3 -m unittest discover -s tests -v
 ```
 
-Expected behavior: JSON with schema_version, status, expected_sha256 and actual_sha256; exit 0 on match, 1 on mismatch, 2 on invalid input.
+Expected behavior: JSON with `schema_version`, `status`, `expected_sha256` and `actual_sha256`; exit `0` on pass (`match`), `1` on fail (`mismatch`), `2` on unknown (missing or invalid evidence, or tool error). See the [evidence schema](docs/EVIDENCE_SCHEMA.md) for the fail-closed contract.
 
 ## Architecture
 
