@@ -72,6 +72,10 @@ Verification adapters emit `schema_version: 4` with `tool`, `tool_version`, `tru
 
 Policy results emit `schema_version: 6` with `policy`, an overall status and a `checks` array whose entries reference resolved evidence paths and embed the originating result or an error. `unknown` takes precedence over `fail`; neither can approve a release. See [evidence policy](EVIDENCE_POLICY.md).
 
+## Schema version 7 (vulnerability scan results)
+
+Scan results emit `schema_version: 7` with the scanner, pinned version, database metadata, explicit freshness/severity thresholds and sorted findings. `pass` does not mean the release is vulnerability-free; stale databases and unknown severities produce `unknown`. See [vulnerability scanner boundaries](VULNERABILITY_SCANNERS.md).
+
 ## Compatibility and non-goals
 
 - Consumers must treat an unrecognized `schema_version` or `status` as `unknown` (blocking), never as a pass.

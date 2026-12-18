@@ -1,0 +1,10 @@
+{
+  "findings_schema": 1,
+  "scanner": "grype",
+  "scanner_version": "0.90.0",
+  "database": {
+    "generated_at": "2026-11-01T00:00:00Z",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "findings": []
+}
