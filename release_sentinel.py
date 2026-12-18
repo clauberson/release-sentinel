@@ -6,12 +6,15 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
+from policy_report import PolicyError, parse_policy, render_markdown
 from sbom_inventory import UnsupportedSBOM, diff_inventories, parse_inventory
 from verification_evidence import EvidenceError, verify_evidence
 
 SCHEMA_VERSION = 1
 MANIFEST_SCHEMA_VERSION = 2
 SBOM_SCHEMA_VERSION = 3
+POLICY_SCHEMA_VERSION = 6
+ABSTRACT_STATUS = {"match": "pass", "mismatch": "fail", "pass": "pass", "fail": "fail"}
 # Only explicit, supported statuses may exit 0. A missing, malformed or
 # future result fails closed as "unknown" (exit 2) instead of passing.
 EXIT_CODES = {"match": 0, "mismatch": 1, "pass": 0, "fail": 1}
@@ -111,6 +114,61 @@ def verify_manifest(manifest_path, root):
             "checks": checks}
 
 
+def abstract_status(status):
+    """Map a concrete check status to the abstract pass/fail/unknown model."""
+    return ABSTRACT_STATUS.get(status, "unknown")
+
+
+def evaluate_policy(name, checks, base):
+    """Run required checks and return a traceable, fail-closed policy result."""
+    results = []
+    for check in checks:
+        arguments = check["arguments"]
+        paths = {key: base / Path(value) for key, value in arguments.items()
+                 if key not in ("expected_sha256", "trust_root")}
+        kind = check["kind"]
+        if kind == "sha256":
+            evidence = [str(paths["artifact"])]
+        elif kind == "manifest":
+            evidence = [str(paths["manifest"]), str(paths["root"])]
+        elif kind == "sbom":
+            evidence = [str(paths["before"]), str(paths["after"])]
+        else:
+            evidence = [str(paths["evidence"])]
+        try:
+            if kind == "sha256":
+                detail = verify(paths["artifact"], arguments["expected_sha256"])
+            elif kind == "manifest":
+                detail = verify_manifest(paths["manifest"], paths["root"])
+            elif kind == "sbom":
+                before_format, before_schema, before = parse_inventory(paths["before"])
+                after_format, after_schema, after = parse_inventory(paths["after"])
+                detail = {
+                    "schema_version": SBOM_SCHEMA_VERSION, "status": "pass",
+                    "before": {"format": before_format, "schema": before_schema,
+                               "components": len(before)},
+                    "after": {"format": after_format, "schema": after_schema,
+                              "components": len(after)},
+                    "diff": diff_inventories(before, after),
+                }
+            else:
+                detail = verify_evidence(paths["evidence"], arguments["trust_root"])
+        except (OSError, ValueError, RuntimeError) as exc:
+            results.append({"id": check["id"], "kind": kind, "evidence_ref": evidence,
+                            "status": "unknown", "error": str(exc)})
+            continue
+        results.append({"id": check["id"], "kind": kind, "evidence_ref": evidence,
+                        "status": abstract_status(detail["status"]), "result": detail})
+    if any(check["status"] == "unknown" for check in results):
+        status = "unknown"
+    elif any(check["status"] == "fail" for check in results):
+        status = "fail"
+    else:
+        status = "pass"
+    return {"schema_version": POLICY_SCHEMA_VERSION, "status": status,
+            "policy": name, "checks": results}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("artifact", type=Path, nargs="?")
@@ -121,7 +179,25 @@ def main():
     parser.add_argument("--sbom-after", type=Path)
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--trust-root")
+    parser.add_argument("--policy", type=Path)
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
     args = parser.parse_args()
+    if args.policy is not None:
+        if (args.artifact is not None or args.sha256 is not None
+                or args.manifest is not None or args.root is not None
+                or args.sbom_before is not None or args.sbom_after is not None
+                or args.evidence is not None or args.trust_root is not None):
+            parser.error("policy mode cannot be combined with other modes")
+        try:
+            name, checks = parse_policy(args.policy)
+            result = evaluate_policy(name, checks, args.policy.resolve().parent)
+        except (PolicyError, OSError, ValueError, RuntimeError) as exc:
+            parser.exit(UNKNOWN_EXIT, f"error: {exc}\n")
+        print(json.dumps(result, sort_keys=True) if args.format == "json"
+              else render_markdown(result))
+        return exit_code(result)
+    if args.format != "json":
+        parser.error("--format requires --policy")
     if args.evidence is not None or args.trust_root is not None:
         if args.evidence is None or args.trust_root is None:
             parser.error("--evidence and --trust-root must be used together")

@@ -68,6 +68,10 @@ SBOM comparisons emit `schema_version: 3` with an overall status and `before`/`a
 
 Verification adapters emit `schema_version: 4` with `tool`, `tool_version`, `trust_root`, `subject_sha256` and `attestation_ref`. `verified` → `pass`, `failed` → `fail`, `error` → `unknown`: a tool error is not a verification failure. Malformed evidence, unsupported tools/versions, trust-root mismatches and embedded key material fail closed with exit `2`. See [ADR-002](ADR-002-verification-adapters.md).
 
+## Schema version 6 (policy results)
+
+Policy results emit `schema_version: 6` with `policy`, an overall status and a `checks` array whose entries reference resolved evidence paths and embed the originating result or an error. `unknown` takes precedence over `fail`; neither can approve a release. See [evidence policy](EVIDENCE_POLICY.md).
+
 ## Compatibility and non-goals
 
 - Consumers must treat an unrecognized `schema_version` or `status` as `unknown` (blocking), never as a pass.

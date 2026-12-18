@@ -15,7 +15,7 @@ All items below are planned, not released. Milestones are scope-based, not dated
 
 ## 0.3.0 — Policy and release preview
 
-- [ ] **Implement required evidence policy and report** — Evaluate policy over checksum, SBOM and verification evidence; produce JSON and Markdown for CI.
+- [x] **Implement required evidence policy and report** — Evaluate policy over checksum, SBOM and verification evidence; produce JSON and Markdown for CI.
 - [ ] **Document vulnerability scanner integration boundaries** — Specify optional adapters for established SBOM/vulnerability scanners, database freshness and severity policy.
 
 Release gates: passing CI, reviewed security boundaries, reproducible demo, updated changelog and honest limitations. No production readiness claim without evidence.
