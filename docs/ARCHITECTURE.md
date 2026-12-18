@@ -2,7 +2,7 @@
 
 ## Current foundation
 
-Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, diff two documented SPDX/CycloneDX JSON inventories, or consume recorded signature/provenance evidence under an explicitly configured trust root. A policy mode evaluates required checks and prints a traceable JSON or Markdown report. Stream files, report pass/fail/unknown, and exit nonzero on failure.
+Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, diff two documented SPDX/CycloneDX JSON inventories, or consume recorded signature/provenance evidence under an explicitly configured trust root. A policy mode evaluates required checks and prints a traceable JSON or Markdown report, and mocked vulnerability findings can be evaluated under explicit freshness and severity policy. Stream files, report pass/fail/unknown, and exit nonzero on failure.
 
 ```mermaid
 flowchart LR
@@ -38,6 +38,10 @@ The optional `--evidence`/`--trust-root` mode validates recorded verification ev
 ## Required evidence policy
 
 The optional `--policy` mode runs declared checksum, manifest, SBOM and evidence checks, records each decision with its evidence paths, and prints a deterministic JSON or Markdown report to stdout. Unknown or failed required checks block approval; the tool never writes files or mutates a release. See [evidence policy](EVIDENCE_POLICY.md).
+
+## Vulnerability scanner boundaries
+
+The optional mocked-results mode applies explicit database-freshness and severity policy to findings from pinned scanner versions. Stale databases and unknown severities fail closed; a `pass` is not a vulnerability-free claim. See [vulnerability scanners](VULNERABILITY_SCANNERS.md).
 
 ## Known limitations
 

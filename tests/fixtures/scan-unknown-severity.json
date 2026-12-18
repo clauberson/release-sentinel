@@ -1,0 +1,12 @@
+{
+  "findings_schema": 1,
+  "scanner": "trivy",
+  "scanner_version": "0.58.0",
+  "database": {
+    "generated_at": "2026-12-17T00:00:00Z",
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "findings": [
+    {"id": "SYNTH-0002", "severity": "unknown", "package": "pkg:generic/beta-lib@2.0.0"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "findings_schema": 1,
+  "scanner": "grype",
+  "scanner_version": "0.90.0",
+  "database": {
+    "generated_at": "2026-12-17T00:00:00Z",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "findings": [
+    {"id": "SYNTH-0001", "severity": "high", "package": "pkg:generic/alpha-lib@1.0.0"}
+  ]
+}

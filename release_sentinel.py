@@ -4,11 +4,13 @@ import hashlib
 import hmac
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 from policy_report import PolicyError, parse_policy, render_markdown
 from sbom_inventory import UnsupportedSBOM, diff_inventories, parse_inventory
 from verification_evidence import EvidenceError, verify_evidence
+from vulnerability_scan import ScanError, evaluate_scan, parse_scan
 
 SCHEMA_VERSION = 1
 MANIFEST_SCHEMA_VERSION = 2
@@ -181,7 +183,31 @@ def main():
     parser.add_argument("--trust-root")
     parser.add_argument("--policy", type=Path)
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    parser.add_argument("--vuln-findings", type=Path)
+    parser.add_argument("--max-db-age-hours", type=int)
+    parser.add_argument("--blocking-severity")
+    parser.add_argument("--now")
     args = parser.parse_args()
+    if args.vuln_findings is not None or args.now is not None:
+        if args.vuln_findings is None:
+            parser.error("--vuln-findings is required with scan options")
+        if args.max_db_age_hours is None or args.blocking_severity is None:
+            parser.error("--max-db-age-hours and --blocking-severity are required")
+        if (args.artifact is not None or args.sha256 is not None
+                or args.manifest is not None or args.root is not None
+                or args.sbom_before is not None or args.sbom_after is not None
+                or args.evidence is not None or args.trust_root is not None
+                or args.policy is not None or args.format != "json"):
+            parser.error("vulnerability mode cannot be combined with other modes")
+        try:
+            now = (datetime.fromisoformat(args.now.replace("Z", "+00:00"))
+                   if args.now is not None else datetime.now(timezone.utc))
+            result = evaluate_scan(parse_scan(args.vuln_findings),
+                                   args.max_db_age_hours, args.blocking_severity, now)
+        except (ScanError, OSError, ValueError, RuntimeError) as exc:
+            parser.exit(UNKNOWN_EXIT, f"error: {exc}\n")
+        print(json.dumps(result, sort_keys=True))
+        return exit_code(result)
     if args.policy is not None:
         if (args.artifact is not None or args.sha256 is not None
                 or args.manifest is not None or args.root is not None
