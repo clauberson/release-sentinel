@@ -11,7 +11,7 @@ All items below are planned, not released. Milestones are scope-based, not dated
 ## 0.2.0 — Supply-chain evidence
 
 - [x] **Normalize SPDX and CycloneDX package inventories** — Read documented SBOM versions, normalize component identifiers and versions, report additions/removals/changes.
-- [ ] **Integrate signature and provenance verifiers** — Design adapters around established verification tools and explicitly configured trust roots; do not implement custom cryptography.
+- [x] **Integrate signature and provenance verifiers** — Design adapters around established verification tools and explicitly configured trust roots; do not implement custom cryptography.
 
 ## 0.3.0 — Policy and release preview
 

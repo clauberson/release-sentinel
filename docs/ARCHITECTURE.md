@@ -2,7 +2,7 @@
 
 ## Current foundation
 
-Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, or diff two documented SPDX/CycloneDX JSON inventories. Stream files, report pass/fail/unknown, and exit nonzero on failure.
+Verify the SHA-256 of an explicitly supplied local artifact against a caller-supplied trusted digest, check every entry of a documented SHA256SUMS subset beneath an explicitly provided artifact root, diff two documented SPDX/CycloneDX JSON inventories, or consume recorded signature/provenance evidence under an explicitly configured trust root. Stream files, report pass/fail/unknown, and exit nonzero on failure.
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
 ## Trust boundaries
 
 - Input is explicitly selected by the operator and treated as untrusted data.
-- The CLI operates locally; no network calls or subprocesses are needed by the analysis.
+- The shipped CLI operates locally with no network calls or subprocesses; [ADR-002](ADR-002-verification-adapters.md) explicitly approves a future opt-in exception for named verifier binaries.
 - Output is evidence limited to supported checks; unknown facts must not be interpreted as safe.
 - Run against authorized input in a least-privilege environment. Protect reports and avoid concurrent mutations of input files during analysis.
 
@@ -31,6 +31,10 @@ The optional `--manifest`/`--root` mode parses a strict SHA256SUMS subset and co
 
 The optional `--sbom-before`/`--sbom-after` mode normalizes supported SPDX and CycloneDX JSON versions to a common identity model and reports added, removed and changed components deterministically. Unsupported or ambiguous documents fail closed before any diff is emitted; see [SBOM inventory](SBOM_INVENTORY.md).
 
+## Verification adapters
+
+The optional `--evidence`/`--trust-root` mode validates recorded verification evidence from established tools without running cryptography or collecting keys. Trust roots and tool versions are explicit; malformed evidence, mismatches and unsupported versions fail closed. See [ADR-002](ADR-002-verification-adapters.md) for the adapter boundary and non-goals.
+
 ## Known limitations
 
 A matching digest proves only byte equality with the supplied reference, not authenticity, provenance or freedom from vulnerabilities. The demo derives a digest locally for demonstration only; real verification requires an independently trusted reference.
@@ -38,6 +42,10 @@ A matching digest proves only byte equality with the supplied reference, not aut
 ## ADR-001: initial implementation
 
 Use Python 3.11+ and the standard library for a small, inspectable foundation and reproducible tests. Defer new dependencies until their security, licensing and maintenance impact has been evaluated. The implementation language is a starting decision, not a restriction on future architecture.
+
+## ADR-002: verification adapters
+
+Delegate signature and provenance checks to established tools under explicitly configured trust roots and pinned versions; never implement cryptography or collect keys. The shipped code consumes recorded evidence only. See the [full ADR](ADR-002-verification-adapters.md).
 
 ## Future design
 

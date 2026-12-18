@@ -1,0 +1,9 @@
+{
+  "evidence_schema": 1,
+  "tool": "cosign",
+  "tool_version": "2.4.0",
+  "trust_root": "oidc:issuer=https://accounts.example.com;identity=release@example.com",
+  "verification": "error",
+  "subject_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  "attestation_ref": "rekor:synthetic-0003"
+}

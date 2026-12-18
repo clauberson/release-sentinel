@@ -7,6 +7,7 @@ import re
 from pathlib import Path, PurePosixPath
 
 from sbom_inventory import UnsupportedSBOM, diff_inventories, parse_inventory
+from verification_evidence import EvidenceError, verify_evidence
 
 SCHEMA_VERSION = 1
 MANIFEST_SCHEMA_VERSION = 2
@@ -118,8 +119,21 @@ def main():
     parser.add_argument("--root", type=Path)
     parser.add_argument("--sbom-before", type=Path)
     parser.add_argument("--sbom-after", type=Path)
+    parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--trust-root")
     args = parser.parse_args()
-    if args.sbom_before is not None or args.sbom_after is not None:
+    if args.evidence is not None or args.trust_root is not None:
+        if args.evidence is None or args.trust_root is None:
+            parser.error("--evidence and --trust-root must be used together")
+        if (args.artifact is not None or args.sha256 is not None
+                or args.manifest is not None or args.root is not None
+                or args.sbom_before is not None or args.sbom_after is not None):
+            parser.error("evidence mode cannot be combined with other modes")
+        try:
+            result = verify_evidence(args.evidence, args.trust_root)
+        except (EvidenceError, OSError, RuntimeError) as exc:
+            parser.exit(UNKNOWN_EXIT, f"error: {exc}\n")
+    elif args.sbom_before is not None or args.sbom_after is not None:
         if args.sbom_before is None or args.sbom_after is None:
             parser.error("--sbom-before and --sbom-after must be used together")
         if (args.artifact is not None or args.sha256 is not None

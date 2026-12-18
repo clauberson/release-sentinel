@@ -64,6 +64,10 @@ Manifest runs emit `schema_version: 2` with an overall `pass`/`fail`/`unknown` s
 
 SBOM comparisons emit `schema_version: 3` with an overall status and `before`/`after`/`diff` fields. `pass` means both documents parsed and the diff was produced — not that changes are safe or that either SBOM is complete or trustworthy. Unsupported, malformed or ambiguous SBOMs fail closed with exit `2`. See [SBOM inventory](SBOM_INVENTORY.md) for supported schemas and normalization rules.
 
+## Schema version 4 (recorded verification evidence)
+
+Verification adapters emit `schema_version: 4` with `tool`, `tool_version`, `trust_root`, `subject_sha256` and `attestation_ref`. `verified` → `pass`, `failed` → `fail`, `error` → `unknown`: a tool error is not a verification failure. Malformed evidence, unsupported tools/versions, trust-root mismatches and embedded key material fail closed with exit `2`. See [ADR-002](ADR-002-verification-adapters.md).
+
 ## Compatibility and non-goals
 
 - Consumers must treat an unrecognized `schema_version` or `status` as `unknown` (blocking), never as a pass.
